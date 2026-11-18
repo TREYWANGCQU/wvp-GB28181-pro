@@ -3,6 +3,8 @@ server:
   port: 18080
 
 spring:
+  cache:
+    type: redis
   data:
     redis:
       # 指向 192.168.30.x Linux 测试机的 Redis 容器 (或使用 SSH 映射填 127.0.0.1)
