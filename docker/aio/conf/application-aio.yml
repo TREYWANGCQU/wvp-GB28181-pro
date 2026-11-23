@@ -7,6 +7,8 @@ spring:
     name: wvp-pro-aio
   profiles:
     active: aio
+  cache:
+    type: redis
   data:
     redis:
       # 闭环直连本容器内置 Redis
