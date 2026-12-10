@@ -131,11 +131,11 @@ sleep 2
 
 # 4.4 启动 WVP-PRO
 echo "[Startup] 4/4 启动 WVP-PRO 国标信令平台..."
+JAVA_OPTS="${JAVA_OPTS:--Xms512m -Xmx2048m -XX:+UseG1GC -XX:+ExitOnOutOfMemoryError -XX:+HeapDumpOnOutOfMemoryError -XX:HeapDumpPath=/opt/wvp/logs/heapdump.hprof}"
+cd /opt/wvp
 /opt/java-runtime/bin/java \
     -Djava.security.egd=file:/dev/./urandom \
-    -Xms256m \
-    -Xmx512m \
-    -XX:+UseG1GC \
+    $JAVA_OPTS \
     -jar /opt/wvp/wvp.jar \
     --spring.config.location=/opt/wvp/config/application.yml &
 WVP_PID=$!

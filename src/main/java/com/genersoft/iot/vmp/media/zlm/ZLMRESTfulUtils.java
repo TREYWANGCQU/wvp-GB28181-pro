@@ -99,16 +99,12 @@ public class ZLMRESTfulUtils {
                 .url(url)
                 .build();
             if (callback == null) {
-                try {
-                    Response response = client.newCall(request).execute();
+                try (Response response = client.newCall(request).execute()) {
                     if (response.isSuccessful()) {
                         ResponseBody responseBody = response.body();
                         if (responseBody != null) {
                             result = responseBody.string();
                         }
-                    }else {
-                        response.close();
-                        Objects.requireNonNull(response.body()).close();
                     }
                 }catch (IOException e) {
                     log.error(String.format("[ %s ]请求失败: %s", url, e.getMessage()));
@@ -130,17 +126,16 @@ public class ZLMRESTfulUtils {
 
                     @Override
                     public void onResponse(@NotNull Call call, @NotNull Response response){
-                        if (response.isSuccessful()) {
-                            try {
-                                String responseStr = Objects.requireNonNull(response.body()).string();
-                                callback.run(responseStr);
-                            } catch (IOException e) {
-                                log.error(String.format("[ %s ]请求失败: %s", url, e.getMessage()));
+                        try (Response res = response) {
+                            if (res.isSuccessful()) {
+                                ResponseBody responseBody = res.body();
+                                if (responseBody != null) {
+                                    String responseStr = responseBody.string();
+                                    callback.run(responseStr);
+                                }
                             }
-
-                        }else {
-                            response.close();
-                            Objects.requireNonNull(response.body()).close();
+                        } catch (IOException e) {
+                            log.error(String.format("[ %s ]请求失败: %s", url, e.getMessage()));
                         }
                     }
 
@@ -185,9 +180,8 @@ public class ZLMRESTfulUtils {
             log.debug(request.toString());
         }
         byte[] result = null;
-        try {
-            OkHttpClient client = getClient();
-            Response response = client.newCall(request).execute();
+        OkHttpClient client = getClient();
+        try (Response response = client.newCall(request).execute()) {
             if (response.isSuccessful()) {
                 if (targetPath != null) {
                     File snapFolder = new File(targetPath);
@@ -197,11 +191,11 @@ public class ZLMRESTfulUtils {
                         }
                     }
                     File snapFile = new File(targetPath + File.separator + fileName);
-                    FileOutputStream outStream = new FileOutputStream(snapFile);
                     result = Objects.requireNonNull(response.body()).bytes();
-                    outStream.write(result);
-                    outStream.flush();
-                    outStream.close();
+                    try (FileOutputStream outStream = new FileOutputStream(snapFile)) {
+                        outStream.write(result);
+                        outStream.flush();
+                    }
                 }
             } else {
                 log.error("[ {} ]请求失败: {} {}", url, response.code(), response.message());
